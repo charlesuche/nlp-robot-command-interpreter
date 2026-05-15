@@ -17,33 +17,23 @@ The headline contribution is a **comparison between a rule-based parser and a BE
 ---
 
 ## System architecture
-┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
-│  text_command    │─────▶│  text_to_goals   │─────▶│   goals_request  │
-│  (user input)    │      │   (rule-based)   │      │   (Goals.msg)    │
-└──────────────────┘      └──────────────────┘      └──────────────────┘
-OR                         │
-┌──────────────────┐                │
-│ bert_text_to_    │                │
-│ goals (BERT 0-   │                │
-│ shot classifier) │                │
-└──────────────────┘                │
-▼
-┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
-│   kdb_server     │◀────▶│    decision      │─────▶│  /execute_tst    │
-│  (RDF + SPARQL)  │      │    (planner)     │      │   (service)      │
-└──────────────────┘      └──────────────────┘      └──────────────────┘
-│
-▼
-┌──────────────────┐
-│  tst_executor    │
-│ (MultiThreaded)  │
-└──────────────────┘
-│
-┌─────────────────┬────────────────────┼──────────────────┬─────────────────┐
-▼                 ▼                    ▼                  ▼                 ▼
-┌────────────┐   ┌──────────────┐   ┌────────────────┐   ┌────────────┐   ┌──────────────┐
-│ UndockExec │   │ DriveToExec  │   │ ExploreExec    │   │ DockExec   │   │ RecordSem... │
-└────────────┘   └──────────────┘   └────────────────┘   └────────────┘   └──────────────┘
+
+```mermaid
+flowchart TD
+    A["User input<br/>(text_command)"] --> B["text_to_goals<br/>(rule-based)"]
+    A --> C["bert_text_to_goals<br/>(BERT zero-shot)"]
+    B --> D["goals_request<br/>(Goals.msg)"]
+    C --> D
+    D --> E["decision<br/>(planner)"]
+    F["kdb_server<br/>(RDF + SPARQL)"] <--> E
+    E --> G["/execute_tst<br/>(service)"]
+    G --> H["tst_executor<br/>(MultiThreaded)"]
+    H --> I["UndockExecutor"]
+    H --> J["DriveToExecutor"]
+    H --> K["ExploreExecutor"]
+    H --> L["DockExecutor"]
+    H --> M["RecordSemanticExecutor"]
+```
 
 ---
 
