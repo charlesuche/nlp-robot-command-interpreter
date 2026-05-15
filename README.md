@@ -38,36 +38,39 @@ flowchart TD
 ---
 
 ## Repository layout
+
+```text
 nlp-robot-command-interpreter/
-├── nlp/                       Natural language understanding
-│   ├── text_to_goals.py         Rule-based parser (synonyms, conjunctions)
-│   ├── bert_text_to_goals.py    BERT zero-shot classifier (BART-MNLI)
-│   └── decision.py              Bridges NLP output → SPARQL → TST
+├── nlp/                                Natural language understanding
+│   ├── text_to_goals.py                Rule-based parser (synonyms, conjunctions)
+│   ├── bert_text_to_goals.py           BERT zero-shot classifier (BART-MNLI)
+│   └── decision.py                     Bridges NLP output → SPARQL → TST
 │
-├── tst_framework/             Task execution
-│   ├── tst_executor.py          Multi-threaded service node
-│   ├── TSTGenerator.py          Programmatic TST construction
-│   ├── generate_human_tst.py    Standalone TST file generation
+├── tst_framework/                      Task execution
+│   ├── tst_executor.py                 Multi-threaded service node
+│   ├── TSTGenerator.py                 Programmatic TST construction
+│   ├── generate_human_tst.py           Standalone TST file generation
 │   └── executors/
 │       ├── dock_executor.py
 │       ├── undock_executor.py
-│       ├── DriveToExecutor.py     Nav2 action + speed limit publisher
-│       ├── ExploreExecutor.py     Random navigation goals
-│       └── RecordSemanticExecutor.py  Object → tf2 → SPARQL insert
+│       ├── DriveToExecutor.py          Nav2 action + speed limit publisher
+│       ├── ExploreExecutor.py          Random navigation goals
+│       └── RecordSemanticExecutor.py   Object → tf2 → SPARQL insert
 │
-├── navigation/                Lab 2 — direct robot control
-│   ├── lab2_node.py             Odometry-based parameterised motion
-│   └── random_exploration.py    Nav2 client for random goals
+├── navigation/                         Lab 2 — direct robot control
+│   ├── lab2_node.py                    Odometry-based parameterised motion
+│   └── random_exploration.py           Nav2 client for random goals
 │
-├── perception/                Lab 4 — semantic visualisation
+├── perception/                         Lab 4 — semantic visualisation
 │   └── visualise_semantic_objects.py   RViz2 MarkerArray publisher
 │
-├── interfaces/                Custom ROS2 messages and services
+├── interfaces/                         Custom ROS2 messages and services
 │   ├── ExecuteTst.srv
 │   ├── Goal.msg
 │   └── Goals.msg
 │
-└── examples/goals/            Sample generated TST JSON files
+└── examples/goals/                     Sample generated TST JSON files
+```
 
 ---
 
@@ -87,14 +90,14 @@ nlp-robot-command-interpreter/
 
 A small evaluation set was used covering single-intent commands, multi-intent commands, paraphrases, and out-of-domain inputs. Quantitative results are being finalised; qualitative findings are summarised below.
 
-| Aspect                       | Rule-based              | BERT zero-shot                |
-|------------------------------|-------------------------|-------------------------------|
-| Strict patterns              | High accuracy           | High accuracy                 |
-| Paraphrased commands         | Often fails             | Handles well                  |
-| Multi-intent (`A and then B`)| Handled via splitter    | Requires separate split step  |
-| Inference latency            | < 1 ms                  | ~40 s (CPU, BART-MNLI)        |
-| Training data required       | None                    | None (zero-shot)              |
-| Tuning                       | Synonym list maintenance| Candidate label phrasing      |
+| Aspect                        | Rule-based                | BERT zero-shot                |
+|-------------------------------|---------------------------|-------------------------------|
+| Strict patterns               | High accuracy             | High accuracy                 |
+| Paraphrased commands          | Often fails               | Handles well                  |
+| Multi-intent (`A and then B`) | Handled via splitter      | Requires separate split step  |
+| Inference latency             | < 1 ms                    | ~40 s (CPU, BART-MNLI)        |
+| Training data required        | None                      | None (zero-shot)              |
+| Tuning                        | Synonym list maintenance  | Candidate label phrasing      |
 
 **Key finding:** descriptive candidate labels (e.g. `"navigate to a person or place"`) substantially outperform terse labels (e.g. `"goto"`) for zero-shot classification — the model exploits the label's natural language content as part of its inference.
 
